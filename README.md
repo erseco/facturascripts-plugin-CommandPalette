@@ -21,6 +21,19 @@ Paleta de comandos moderna para FacturaScripts, inspirada en VS Code, GitHub y C
 - **Atajos de teclado**: `Alt+N` para crear registro, `Alt+S` para guardar
 - **Navegación con teclado**: Flechas arriba/abajo, Enter para seleccionar, Escape para cerrar
 
+## Permisos y empresas
+
+La paleta no consulta registros: solo ofrece las páginas del menú, que
+FacturaScripts construye con los permisos del usuario. Los atajos fijos
+(ajustes, plugins, panel y búsqueda global) solo aparecen si el menú o el
+buscador del usuario también los ofrece. Por eso la paleta nunca muestra
+números de documento, importes ni datos de otra empresa.
+
+Con [MultiCompany](https://github.com/erseco/facturascripts-plugin-MultiCompany)
+(0.6 o posterior), el menú de un usuario restringido tampoco incluye las páginas
+que MultiCompany le denegaría, y la paleta hereda ese filtro sin depender del
+plugin.
+
 ## Atajos de teclado
 
 | Acción | Windows/Linux | Mac |

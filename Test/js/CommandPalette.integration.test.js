@@ -51,7 +51,7 @@ function element(textContent = '', attributes = {}) {
     };
 }
 
-function start({ platform = 'Linux', loading = false, navbar = true } = {}) {
+function start({ platform = 'Linux', loading = false, navbar = true, menu = [], searchForm = false } = {}) {
     const document = element();
     document.readyState = loading ? 'loading' : 'complete';
     document.body = element();
@@ -78,8 +78,10 @@ function start({ platform = 'Linux', loading = false, navbar = true } = {}) {
     const customer = element('Customers', { href: 'ListCliente' });
     document.children.set('.navbar a.dropdown-item, .navbar .nav-link', [
         product, customer, element('Invalid'), element('Empty', { href: '#' }),
-        element('Script', { href: 'javascript:void(0)' }), element('', { href: 'ListEmpty' })
+        element('Script', { href: 'javascript:void(0)' }), element('', { href: 'ListEmpty' }),
+        ...menu.map(([text, href]) => element(text, { href }))
     ]);
+    if (searchForm) document.children.set('.navbar form[action$="MegaSearch"]', element());
     const newButton = element('New', { title: 'Create' });
     newButton.href = 'EditProducto?new=true';
     const saveButton = element('Save', { title: 'Save document' });
@@ -180,4 +182,23 @@ test('shipped shortcuts save and create records, with controller and button fall
     const noNavbar = start({ navbar: false });
     noNavbar.document.emit('keydown', { key: 'k', ctrlKey: true });
     assert.equal(noNavbar.overlay.classList.contains('open'), true);
+});
+
+test('shortcuts to settings, plugins, dashboard and search follow the permission-filtered menu', () => {
+    // a user whose menu does not link those pages is not offered them
+    const restricted = start();
+    restricted.trigger.click();
+    for (const page of ['EditSettings', 'AdminPlugins', 'Dashboard', 'MegaSearch']) {
+        assert.doesNotMatch(restricted.results.innerHTML, new RegExp(page));
+    }
+
+    // whoever has them in the menu keeps the shortcuts
+    const admin = start({
+        menu: [['Panel', '/Dashboard'], ['Ajustes', 'EditSettings?activetab=x'], ['Plugins', 'AdminPlugins']],
+        searchForm: true
+    });
+    admin.trigger.click();
+    for (const page of ['EditSettings', 'AdminPlugins', 'Dashboard', 'MegaSearch']) {
+        assert.match(admin.results.innerHTML, new RegExp(page));
+    }
 });
