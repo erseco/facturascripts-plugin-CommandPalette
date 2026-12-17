@@ -111,12 +111,23 @@
             });
         },
 
+        /**
+         * Whether the page is offered to this user: the menu (or the search form)
+         * links to it. The server builds the menu with the user's permissions, so
+         * a shortcut never points to a page the user would be denied.
+         */
+        isOffered: function (url) {
+            const name = (value) => String(value).split('?')[0].split('#')[0].split('/').pop();
+            return this.commands.some((cmd) => cmd.type === 'navigation' && name(cmd.url) === name(url))
+                || document.querySelector(`.navbar form[action$="${name(url)}"]`) !== null;
+        },
+
         addSettingsCommands: function () {
             const settingsCommands = [
                 { title: 'EditSettings', url: 'EditSettings', icon: 'fas fa-cog' },
                 { title: 'AdminPlugins', url: 'AdminPlugins', icon: 'fas fa-plug' }
             ];
-            settingsCommands.forEach((cmd) => {
+            settingsCommands.filter((cmd) => this.isOffered(cmd.url)).forEach((cmd) => {
                 this.commands.push({
                     type: 'settings',
                     title: cmd.title,
@@ -132,7 +143,7 @@
                 { title: 'Dashboard', url: 'Dashboard', icon: 'fas fa-tachometer-alt' },
                 { title: 'MegaSearch', url: 'MegaSearch', icon: 'fas fa-search' }
             ];
-            actionCommands.forEach((cmd) => {
+            actionCommands.filter((cmd) => this.isOffered(cmd.url)).forEach((cmd) => {
                 this.commands.push({
                     type: 'action',
                     title: cmd.title,
