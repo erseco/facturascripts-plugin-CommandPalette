@@ -88,19 +88,11 @@
         },
 
         generateCreateCommands: function () {
-            // Find all List controllers in the menu and generate Edit commands
-            const listControllers = new Set();
-            this.commands.forEach((cmd) => {
-                if (cmd.url) {
-                    const match = cmd.url.match(/List(\w+)/);
-                    if (match) {
-                        listControllers.add(match[1]);
-                    }
-                }
-            });
+            if (typeof commandPaletteCreatePages === 'undefined') return;
 
-            listControllers.forEach((controller) => {
-                const editUrl = `Edit${controller}`;
+            commandPaletteCreatePages.forEach((editUrl) => {
+                const controller = editUrl.slice(4);
+                if (!this.isOffered(`List${controller}`)) return;
                 this.commands.push({
                     type: 'create',
                     title: `${this.trans('new')} ${controller}`,
@@ -603,22 +595,9 @@
                 return newBtn.href;
             }
 
-            // Strategy 2: Build URL from current controller name
-            const path = window.location.pathname;
-            const controller = path.split('/').pop().split('?')[0];
-
-            if (controller.startsWith('List')) {
-                // ListProducto -> EditProducto
-                const editController = controller.replace('List', 'Edit');
-                return editController;
-            }
-
-            if (controller.startsWith('Edit')) {
-                // Already on Edit, just remove the code parameter
-                return controller;
-            }
-
-            return null;
+            // Only reuse a command that the menu and the native edit permission allow.
+            const page = window.location.pathname.split('/').pop().replace(/^List/, 'Edit');
+            return CommandPalette.commands.find(cmd => cmd.type === 'create' && cmd.url === page)?.url ?? null;
         }
     };
 

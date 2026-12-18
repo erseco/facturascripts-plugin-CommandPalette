@@ -51,7 +51,10 @@ function element(textContent = '', attributes = {}) {
     };
 }
 
-function start({ platform = 'Linux', loading = false, navbar = true, menu = [], searchForm = false } = {}) {
+function start({
+    platform = 'Linux', loading = false, navbar = true, menu = [], searchForm = false,
+    createPages = ['EditProducto', 'EditCliente']
+} = {}) {
     const document = element();
     document.readyState = loading ? 'loading' : 'complete';
     document.body = element();
@@ -92,6 +95,7 @@ function start({ platform = 'Linux', loading = false, navbar = true, menu = [], 
     const filename = resolve(__dirname, '../../Assets/JS/CommandPalette.js');
     runInNewContext(readFileSync(filename, 'utf8'), {
         document, window, navigator: { platform }, setTimeout: fn => fn(),
+        commandPaletteCreatePages: new Set(createPages),
         commandPaletteTranslations: { new: 'New', navigation: 'Navigation', 'no-results': 'No results' }
     }, { filename });
     if (loading) document.emit('DOMContentLoaded');
@@ -182,6 +186,24 @@ test('shipped shortcuts save and create records, with controller and button fall
     const noNavbar = start({ navbar: false });
     noNavbar.document.emit('keydown', { key: 'k', ctrlKey: true });
     assert.equal(noNavbar.overlay.classList.contains('open'), true);
+});
+
+test('a list alone never grants a create command or an inferred keyboard shortcut', () => {
+    const app = start({ createPages: ['EditCliente', 'EditProveedor'] });
+    app.document.children.set('a.btn-success, button.btn-success', []);
+    app.trigger.click();
+    assert.match(app.results.innerHTML, /Products/);
+    assert.match(app.results.innerHTML, /New Cliente/);
+    assert.doesNotMatch(app.results.innerHTML, /New Producto|New Proveedor/);
+    app.overlay.emit('click', { target: app.overlay });
+    app.document.emit('keydown', { altKey: true, code: 'KeyN' });
+    assert.equal(app.window.location.href, '');
+    app.window.location.pathname = '/EditProducto';
+    app.document.emit('keydown', { altKey: true, key: 'Insert' });
+    assert.equal(app.window.location.href, '');
+    app.window.location.pathname = '/ListCliente';
+    app.document.emit('keydown', { altKey: true, code: 'KeyN' });
+    assert.equal(app.window.location.href, 'EditCliente');
 });
 
 test('shortcuts to settings, plugins, dashboard and search follow the permission-filtered menu', () => {
