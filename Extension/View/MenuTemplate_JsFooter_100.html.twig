@@ -1,5 +1,16 @@
+{% macro createPages(items, user) %}
+    {% for item in items %}
+        {% if item.menu is not empty %}
+            {{ _self.createPages(item.menu, user) }}
+        {% elseif item.name starts with 'List' %}
+            {% set edit = 'Edit' ~ item.name|slice(4) %}
+            {% if user.can(edit, 'update') %}{{ edit|json_encode|raw }},{% endif %}
+        {% endif %}
+    {% endfor %}
+{% endmacro %}
 <link rel="stylesheet" href="{{ asset('Plugins/CommandPalette/Assets/CSS/CommandPalette.css') }}">
 <script>
+    const commandPaletteCreatePages = new Set([{{ _self.createPages(menuManager.getMenu(), fsc.user) }}]);
     const commandPaletteTranslations = {
         'quick-search': '{{ trans("quick-search") }}',
         'command-palette-placeholder': '{{ trans("command-palette-placeholder") }}',
