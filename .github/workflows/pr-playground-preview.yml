@@ -45,16 +45,15 @@ jobs:
 
             const encoded = toBase64url(JSON.stringify(blueprint));
             const playgroundUrl = `https://erseco.github.io/facturascripts-playground/?blueprint-data=${encoded}`;
-            const imageUrl = 'https://raw.githubusercontent.com/erseco/facturascripts-playground/refs/heads/main/ogimage.png';
+            const imageUrl = 'https://raw.githubusercontent.com/erseco/facturascripts-playground/main/assets/playground-preview-button.svg';
 
             const body = [
               marker,
               '## FacturaScripts Playground Preview',
               '',
               `<a href="${playgroundUrl}">`,
-              `  <img src="${imageUrl}" alt="Open this PR in FacturaScripts Playground" width="220">`,
-              '</a><br>',
-              `<small><a href="${playgroundUrl}">Try this PR in your browser</a></small>`,
+              `  <img src="${imageUrl}" alt="Open this PR in FacturaScripts Playground" width="224">`,
+              '</a>',
               '',
               'This preview loads the plugin directly from the PR branch ZIP in FacturaScripts Playground.',
             ].join('\n');
