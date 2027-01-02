@@ -39,6 +39,14 @@
             return key;
         },
 
+        /** Escapes text for HTML content and quoted attributes. */
+        escapeHtml: (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`),
+
+        /** A translation ready to go into HTML. */
+        transHtml: function (key) {
+            return this.escapeHtml(this.trans(key));
+        },
+
         parseCommands: function () {
             this.commands = [];
 
@@ -158,19 +166,19 @@
                         <i class="fas fa-search search-icon"></i>
                         <input type="text"
                                class="command-palette-input"
-                               placeholder="${this.trans('command-palette-placeholder')}"
+                               placeholder="${this.transHtml('command-palette-placeholder')}"
                                autocomplete="off"
                                spellcheck="false"
-                               aria-label="${this.trans('command-palette-placeholder')}"
+                               aria-label="${this.transHtml('command-palette-placeholder')}"
                                aria-autocomplete="list"
                                aria-controls="command-palette-results">
                         <span class="close-hint">ESC</span>
                     </div>
                     <div class="command-palette-results" id="command-palette-results" role="listbox"></div>
                     <div class="command-palette-footer">
-                        <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> ${this.trans('to-navigate')}</span>
-                        <span><kbd>&crarr;</kbd> ${this.trans('to-select')}</span>
-                        <span><kbd>Esc</kbd> ${this.trans('to-close')}</span>
+                        <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> ${this.transHtml('to-navigate')}</span>
+                        <span><kbd>&crarr;</kbd> ${this.transHtml('to-select')}</span>
+                        <span><kbd>Esc</kbd> ${this.transHtml('to-close')}</span>
                     </div>
                 </div>
             `;
@@ -199,9 +207,9 @@
             const searchTrigger = document.createElement('li');
             searchTrigger.className = 'nav-item d-none d-md-block';
             searchTrigger.innerHTML = `
-                <button type="button" class="command-palette-trigger" title="${this.trans('quick-search')}">
+                <button type="button" class="command-palette-trigger" title="${this.transHtml('quick-search')}">
                     <i class="fas fa-search"></i>
-                    <span class="trigger-text">${this.trans('quick-search')}</span>
+                    <span class="trigger-text">${this.transHtml('quick-search')}</span>
                     <kbd>${shortcutKey}</kbd>
                 </button>
             `;
@@ -343,7 +351,7 @@
                 this.resultsContainer.innerHTML = `
                     <div class="command-palette-empty">
                         <div class="empty-icon"><i class="fas fa-search"></i></div>
-                        <div class="empty-text">${this.trans('no-results')}</div>
+                        <div class="empty-text">${this.transHtml('no-results')}</div>
                     </div>
                 `;
                 return;
@@ -361,7 +369,7 @@
 
             let html = '';
             Object.keys(grouped).forEach((category) => {
-                html += `<div class="command-palette-category">${category}</div>`;
+                html += `<div class="command-palette-category">${this.escapeHtml(category)}</div>`;
                 grouped[category].forEach((cmd) => {
                     const selected = cmd.globalIndex === this.selectedIndex ? 'selected' : '';
                     const ariaSelected = cmd.globalIndex === this.selectedIndex ? 'true' : 'false';
@@ -371,11 +379,11 @@
                              role="option"
                              aria-selected="${ariaSelected}"
                              tabindex="-1">
-                            <div class="item-icon"><i class="${cmd.icon}"></i></div>
+                            <div class="item-icon"><i class="${this.escapeHtml(cmd.icon)}"></i></div>
                             <div class="item-content">
-                                <div class="item-title">${cmd.title}</div>
+                                <div class="item-title">${this.escapeHtml(cmd.title)}</div>
                             </div>
-                            ${cmd.category ? `<span class="item-badge">${cmd.category}</span>` : ''}
+                            ${cmd.category ? `<span class="item-badge">${this.escapeHtml(cmd.category)}</span>` : ''}
                         </div>
                     `;
                 });

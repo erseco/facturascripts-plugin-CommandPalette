@@ -23,7 +23,8 @@ any page or create a record. `CLAUDE.md` only imports this file.
 
 ## Rules
 
-- Escape anything from the page or the user before inserting it as HTML.
+- Escape anything from the page, the user or the translations before inserting it as HTML:
+  `escapeHtml()` and `transHtml()`. The template passes the translations as JSON, without escaping.
 - Keep the palette usable with the keyboard alone, and its ARIA attributes up to date.
 - Never modify the core. Code and comments in English. PHP follows PSR-12, 120 characters per line.
 - Keep changes small and existing behavior intact, and update the tests of what you touch.

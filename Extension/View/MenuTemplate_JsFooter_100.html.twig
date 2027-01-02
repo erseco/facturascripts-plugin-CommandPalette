@@ -12,18 +12,18 @@
 <script>
     const commandPaletteCreatePages = new Set([{{ _self.createPages(menuManager.getMenu(), fsc.user) }}]);
     const commandPaletteTranslations = {
-        'quick-search': '{{ trans("quick-search") }}',
-        'command-palette-placeholder': '{{ trans("command-palette-placeholder") }}',
-        'navigation': '{{ trans("navigation") }}',
-        'quick-create': '{{ trans("quick-create") }}',
-        'settings': '{{ trans("settings") }}',
-        'actions': '{{ trans("actions") }}',
-        'new': '{{ trans("new") }}',
-        'other': '{{ trans("other") }}',
-        'to-navigate': '{{ trans("to-navigate") }}',
-        'to-select': '{{ trans("to-select") }}',
-        'to-close': '{{ trans("to-close") }}',
-        'no-results': '{{ trans("no-results") }}'
+        'quick-search': {{ trans("quick-search")|json_encode|raw }},
+        'command-palette-placeholder': {{ trans("command-palette-placeholder")|json_encode|raw }},
+        'navigation': {{ trans("navigation")|json_encode|raw }},
+        'quick-create': {{ trans("quick-create")|json_encode|raw }},
+        'settings': {{ trans("settings")|json_encode|raw }},
+        'actions': {{ trans("actions")|json_encode|raw }},
+        'new': {{ trans("new")|json_encode|raw }},
+        'other': {{ trans("other")|json_encode|raw }},
+        'to-navigate': {{ trans("to-navigate")|json_encode|raw }},
+        'to-select': {{ trans("to-select")|json_encode|raw }},
+        'to-close': {{ trans("to-close")|json_encode|raw }},
+        'no-results': {{ trans("no-results")|json_encode|raw }}
     };
 </script>
 <script src="{{ asset('Plugins/CommandPalette/Assets/JS/CommandPalette.js') }}"></script>

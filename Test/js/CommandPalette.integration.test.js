@@ -53,7 +53,7 @@ function element(textContent = '', attributes = {}) {
 
 function start({
     platform = 'Linux', loading = false, navbar = true, menu = [], searchForm = false,
-    createPages = ['EditProducto', 'EditCliente']
+    createPages = ['EditProducto', 'EditCliente'], translations = {}
 } = {}) {
     const document = element();
     document.readyState = loading ? 'loading' : 'complete';
@@ -96,7 +96,7 @@ function start({
     runInNewContext(readFileSync(filename, 'utf8'), {
         document, window, navigator: { platform }, setTimeout: fn => fn(),
         commandPaletteCreatePages: new Set(createPages),
-        commandPaletteTranslations: { new: 'New', navigation: 'Navigation', 'no-results': 'No results' }
+        commandPaletteTranslations: { new: 'New', navigation: 'Navigation', 'no-results': 'No results', ...translations }
     }, { filename });
     if (loading) document.emit('DOMContentLoaded');
     return { document, window, overlay, input, results, trigger, newButton, saveButton };
@@ -223,4 +223,21 @@ test('shortcuts to settings, plugins, dashboard and search follow the permission
     for (const page of ['EditSettings', 'AdminPlugins', 'Dashboard', 'MegaSearch']) {
         assert.match(admin.results.innerHTML, new RegExp(page));
     }
+});
+
+test('texts from the page and the translations are shown as text, never as HTML', () => {
+    const app = start({
+        menu: [['<img src=x onerror=alert(1)> "R&D"', 'ListEvil']],
+        translations: { navigation: '<b>Nav</b>', 'no-results': "No s'han trobat <i>resultats</i>", 'quick-search': '"><script>' }
+    });
+    app.document.emit('keydown', { key: 'k', ctrlKey: true });
+    app.input.value = 'onerror';
+    app.input.emit('input');
+    assert.doesNotMatch(app.results.innerHTML, /<img|<b>/);
+    assert.match(app.results.innerHTML, /&#60;img src=x onerror=alert\(1\)&#62; &#34;R&#38;D&#34;/);
+
+    app.input.value = 'zzzzzz';
+    app.input.emit('input');
+    assert.match(app.results.innerHTML, /No s&#39;han trobat &#60;i&#62;resultats/);
+    assert.doesNotMatch(app.overlay.innerHTML, /<script>/);
 });
